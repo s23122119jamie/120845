@@ -1,37 +1,41 @@
-// 將各種 Google Drive 網址統一轉為高相容性的縮圖直連網址
-function formatDriveImageUrl(url) {
-  if (!url || typeof url !== "string") return "";
-  if (url.startsWith("data:image")) return url;
-
-  // 從各種 Drive 網址格式中萃取出 FILE_ID
-  // 支援 /file/d/FILE_ID/view、?id=FILE_ID、/d/FILE_ID
-  const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || url.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
-  if (idMatch && idMatch[1]) {
-    const fileId = idMatch[1];
-    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`;
-  }
-  return url;
-}
-
-// 綁定圖片並設定多通道備援（若主網址被瀏覽器擋下，自動切換備用路徑）
-function bindImageWithFallback(imgEl, rawUrl) {
-  const primaryUrl = formatDriveImageUrl(rawUrl);
-  const idMatch = (rawUrl || "").match(/\/d\/([a-zA-Z0-9_-]{20,})/) || (rawUrl || "").match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
-  const fileId = idMatch ? idMatch[1] : null;
-
-  const fallbacks = fileId ? [
-    `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`,
-    `https://lh3.googleusercontent.com/d/${fileId}=w800`,
-    `https://drive.google.com/uc?export=view&id=${fileId}`
-  ] : [primaryUrl];
-
-  let attempt = 0;
-  imgEl.referrerPolicy = "no-referrer"; // 避免 Google 檢查 Referer 擋圖
-  imgEl.onerror = function() {
-    attempt++;
-    if (attempt < fallbacks.length) {
-      imgEl.src = fallbacks[attempt];
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SnapPick｜拍照二選一投票器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, #f0f7ff 45%, #f8fafc 100%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
-  };
-  imgEl.src = fallbacks[0];
-}
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(186, 230, 253, 0.9);
+    }
+    .photo-box {
+      aspect-ratio: 1 / 1;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .photo-box:active {
+      transform: scale(0.98);
+    }
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
+    }
+    .easter-egg {
+      animation: subtlePulse 3s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-md flex items-center justify-between pt-1 pb-4">
+    <div class="flex items-center gap
