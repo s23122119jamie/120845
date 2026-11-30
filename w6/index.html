@@ -26,8 +26,8 @@
       transform: scale(0.98);
     }
     @keyframes subtlePulse {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
     }
     .easter-egg {
       animation: subtlePulse 3s infinite;
@@ -51,21 +51,13 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- 除錯檢視按鈕 (破圖時可點擊檢查 GAS 回傳內容) -->
-      <button id="debugBtn" onclick="openDebugModal()" title="檢視雲端原始資料"
-        class="hidden px-2.5 h-9 rounded-full bg-white hover:bg-sky-50 border border-sky-200 text-sky-600 text-[11px] font-bold shadow-xs transition">
-        資料診斷
-      </button>
-
-      <!-- 右上角隱藏管理員開票彩蛋 -->
-      <button id="adminEggBtn" onclick="triggerAdminModal()" title="房主提前開票彩蛋"
-        class="easter-egg w-9 h-9 rounded-full bg-white hover:bg-blue-50 border border-sky-200 text-blue-600 flex items-center justify-center shadow-xs transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-        </svg>
-      </button>
-    </div>
+    <!-- 右上角隱藏管理員開票彩蛋 -->
+    <button id="adminEggBtn" onclick="triggerAdminModal()" title="房主提前開票彩蛋"
+      class="easter-egg w-9 h-9 rounded-full bg-white hover:bg-blue-50 border border-sky-200 text-blue-600 flex items-center justify-center shadow-xs transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+      </svg>
+    </button>
   </header>
 
   <!-- 主內容區 -->
@@ -160,7 +152,7 @@
         </svg>
       </button>
 
-      <!-- 快速載入既有投票 -->
+      <!-- 快速載入既有投票 (方便在 CodePen 直接輸入 Poll ID 測試) -->
       <div class="pt-2 border-t border-slate-100">
         <div class="flex items-center gap-2">
           <input id="manualPollIdInput" type="text" placeholder="已有投票 ID (例如 P1A2B3...)？點此開啟"
@@ -201,12 +193,8 @@
         <!-- 選項 A 卡片 -->
         <div onclick="castVote('A')" id="cardA"
           class="group cursor-pointer rounded-2xl bg-white border-2 border-slate-100 hover:border-blue-500 p-2.5 shadow-sm hover:shadow-md transition flex flex-col">
-          <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center">
+          <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100">
             <img id="voteImgA" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="選項 A">
-            <div id="voteImgErrA" class="hidden absolute inset-0 p-2 flex flex-col items-center justify-center text-center bg-slate-100 text-slate-400 text-[10px]">
-              <span class="font-bold text-rose-500">圖片無法載入</span>
-              <span class="mt-0.5 break-all line-clamp-3" id="voteImgErrMsgA"></span>
-            </div>
             <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-black w-6 h-6 rounded-lg flex items-center justify-center shadow">A</span>
             <div id="votedCheckA" class="hidden absolute inset-0 bg-blue-600/35 backdrop-blur-[2px] flex items-center justify-center">
               <span class="bg-white text-blue-600 font-black text-xs px-3 py-1.5 rounded-full shadow-lg">✓ 已投這張</span>
@@ -221,12 +209,8 @@
         <!-- 選項 B 卡片 -->
         <div onclick="castVote('B')" id="cardB"
           class="group cursor-pointer rounded-2xl bg-white border-2 border-slate-100 hover:border-sky-500 p-2.5 shadow-sm hover:shadow-md transition flex flex-col">
-          <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center">
+          <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100">
             <img id="voteImgB" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="選項 B">
-            <div id="voteImgErrB" class="hidden absolute inset-0 p-2 flex flex-col items-center justify-center text-center bg-slate-100 text-slate-400 text-[10px]">
-              <span class="font-bold text-rose-500">圖片無法載入</span>
-              <span class="mt-0.5 break-all line-clamp-3" id="voteImgErrMsgB"></span>
-            </div>
             <span class="absolute top-2 left-2 bg-sky-500 text-white text-xs font-black w-6 h-6 rounded-lg flex items-center justify-center shadow">B</span>
             <div id="votedCheckB" class="hidden absolute inset-0 bg-sky-500/35 backdrop-blur-[2px] flex items-center justify-center">
               <span class="bg-white text-sky-600 font-black text-xs px-3 py-1.5 rounded-full shadow-lg">✓ 已投這張</span>
@@ -247,7 +231,7 @@
             <div id="winnerCrownA" class="hidden absolute top-2 right-2 z-10 bg-amber-400 text-slate-900 text-[11px] font-black px-2 py-0.5 rounded-full shadow">
               👑 勝出
             </div>
-            <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100 mb-2">
+            <div class="photo-box rounded-xl overflow-hidden bg-slate-100 mb-2">
               <img id="resImgA" class="w-full h-full object-cover" alt="結果 A">
             </div>
             <div class="flex justify-between items-baseline">
@@ -262,7 +246,7 @@
             <div id="winnerCrownB" class="hidden absolute top-2 right-2 z-10 bg-amber-400 text-slate-900 text-[11px] font-black px-2 py-0.5 rounded-full shadow">
               👑 勝出
             </div>
-            <div class="photo-box relative rounded-xl overflow-hidden bg-slate-100 mb-2">
+            <div class="photo-box rounded-xl overflow-hidden bg-slate-100 mb-2">
               <img id="resImgB" class="w-full h-full object-cover" alt="結果 B">
             </div>
             <div class="flex justify-between items-baseline">
@@ -358,31 +342,21 @@
     </div>
   </div>
 
-  <!-- 雲端原始資料診斷 Modal -->
-  <div id="debugModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-black uppercase tracking-wider text-sky-600">GAS Raw Data</span>
-        <button onclick="document.getElementById('debugModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-500">以下是 GAS 回傳的原始資料與解析後的圖片網址：</p>
-      <pre id="debugContent" class="bg-slate-900 text-sky-300 text-[10px] p-3 rounded-2xl overflow-auto max-h-64 whitespace-pre-wrap break-all"></pre>
-    </div>
-  </div>
-
   <script>
     // ==========================================
     // 1. 核心設定
     // ==========================================
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyG8YH37VREckzEG9qGeSOW_OZa5ccG_xq0m07cQw5oBfHqGdfBHz0dzB6lDMflQbroBw/exec";
     const ADMIN_PIN = "1234";
+
+    // 若已部署到 GitHub Pages，可填入正式網址 (例如 "https://username.github.io/snappick/")
+    // 留空 "" 則會自動偵測目前網頁網址
     const PUBLIC_BASE_URL = "";
 
     // 全域狀態
     let imgBase64A = "";
     let imgBase64B = "";
     let currentPoll = null;
-    let lastRawResponse = null;
     let countdownTimer = null;
 
     // 初始化
@@ -394,72 +368,6 @@
         loadPoll(pollId);
       }
     });
-
-    // ==========================================
-    // Google Drive 圖片網址修復與多通道備援載入
-    // ==========================================
-    function extractDriveFileId(val) {
-      if (!val || typeof val !== "string") return null;
-      const trimmed = val.trim();
-      // 若本身就是純 Google Drive File ID (通常為 25~45 碼英數底線連字號)
-      if (/^[a-zA-Z0-9_-]{25,45}$/.test(trimmed)) {
-        return trimmed;
-      }
-      const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
-      return match ? match[1] : null;
-    }
-
-    function bindImageWithFallback(imgEl, rawUrl, errBoxId = null, errMsgId = null) {
-      if (!imgEl) return;
-      const errBox = errBoxId ? document.getElementById(errBoxId) : null;
-      const errMsg = errMsgId ? document.getElementById(errMsgId) : null;
-      if (errBox) errBox.classList.add("hidden");
-      imgEl.classList.remove("hidden");
-
-      if (!rawUrl) {
-        imgEl.classList.add("hidden");
-        if (errBox) errBox.classList.remove("hidden");
-        if (errMsg) errMsg.textContent = "GAS 未回傳圖片網址";
-        return;
-      }
-
-      if (rawUrl.startsWith("data:image")) {
-        imgEl.onerror = null;
-        imgEl.src = rawUrl;
-        return;
-      }
-
-      const fileId = extractDriveFileId(rawUrl);
-      const candidates = fileId ? [
-        `https://lh3.googleusercontent.com/d/${fileId}=w800`,
-        `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`,
-        `https://drive.google.com/uc?export=view&id=${fileId}`,
-        rawUrl
-      ] : [rawUrl];
-
-      let index = 0;
-      imgEl.referrerPolicy = "no-referrer";
-      imgEl.onerror = function() {
-        index++;
-        if (index < candidates.length) {
-          imgEl.src = candidates[index];
-        } else {
-          imgEl.onerror = null;
-          imgEl.classList.add("hidden");
-          if (errBox) errBox.classList.remove("hidden");
-          if (errMsg) errMsg.textContent = "請確認 Drive 權限為「知道連結的任何人」\n" + rawUrl;
-        }
-      };
-      imgEl.src = candidates[0];
-    }
-
-    function openDebugModal() {
-      document.getElementById("debugContent").textContent = JSON.stringify({
-        parsedPoll: currentPoll,
-        rawGasResponse: lastRawResponse
-      }, null, 2);
-      document.getElementById("debugModal").classList.remove("hidden");
-    }
 
     // 產生正確的分享連結
     function buildShareUrl(pollId) {
@@ -487,7 +395,7 @@
       return u.toString();
     }
 
-    // 通用複製函式
+    // 通用複製函式 (相容 iframe 與手機瀏覽器)
     function copyTextToClipboard(text) {
       const input = document.getElementById("shareUrlInput");
       input.focus();
@@ -585,34 +493,15 @@
       reader.readAsDataURL(file);
     }
 
-    // 智慧欄位解析
     function normalizePollData(raw, fallback = {}) {
-      lastRawResponse = raw;
       const d = raw.data || raw.poll || raw;
-
-      let urlA = d.imgUrlA || d.imageA || d.imgA || d.urlA || d.photoA || d.img_a || d.image_a || d.fileIdA || "";
-      let urlB = d.imgUrlB || d.imageB || d.imgB || d.urlB || d.photoB || d.img_b || d.image_b || d.fileIdB || "";
-
-      if (!urlA || !urlB) {
-        const foundUrls = [];
-        for (const [k, v] of Object.entries(d)) {
-          if (typeof v === "string" && (v.startsWith("http") || v.startsWith("data:image") || /^[a-zA-Z0-9_-]{25,45}$/.test(v.trim()))) {
-            if (k.toLowerCase() !== "pollid" && k.toLowerCase() !== "id") {
-              foundUrls.push(v.trim());
-            }
-          }
-        }
-        if (!urlA && foundUrls[0]) urlA = foundUrls[0];
-        if (!urlB && foundUrls[1]) urlB = foundUrls[1];
-      }
-
       return {
         pollId: d.pollId || d.id || fallback.pollId || "",
         title: d.title || d.question || fallback.title || "二選一投票",
         labelA: d.labelA || d.optionA || d.nameA || fallback.labelA || "選項 A",
         labelB: d.labelB || d.optionB || d.nameB || fallback.labelB || "選項 B",
-        imgUrlA: urlA || fallback.imgUrlA || "",
-        imgUrlB: urlB || fallback.imgUrlB || "",
+        imgUrlA: d.imgUrlA || d.imageA || d.imgA || d.urlA || fallback.imgUrlA || "",
+        imgUrlB: d.imgUrlB || d.imageB || d.imgB || d.urlB || fallback.imgUrlB || "",
         votesA: Number(d.votesA ?? d.voteA ?? d.countA ?? fallback.votesA ?? 0),
         votesB: Number(d.votesB ?? d.voteB ?? d.countB ?? fallback.votesB ?? 0),
         status: (d.status || fallback.status || "OPEN").toString().toUpperCase(),
@@ -741,20 +630,19 @@
       currentPoll = poll;
       document.getElementById("createView").classList.add("hidden");
       document.getElementById("voteView").classList.remove("hidden");
-      document.getElementById("debugBtn").classList.remove("hidden");
 
       document.getElementById("displayTitle").textContent = poll.title;
       document.getElementById("displayPollId").textContent = `ID: ${poll.pollId}`;
 
       document.getElementById("shareUrlInput").value = buildShareUrl(poll.pollId);
 
-      bindImageWithFallback(document.getElementById("voteImgA"), poll.imgUrlA, "voteImgErrA", "voteImgErrMsgA");
-      bindImageWithFallback(document.getElementById("voteImgB"), poll.imgUrlB, "voteImgErrB", "voteImgErrMsgB");
+      document.getElementById("voteImgA").src = poll.imgUrlA;
+      document.getElementById("voteImgB").src = poll.imgUrlB;
       document.getElementById("voteLabelA").textContent = poll.labelA;
       document.getElementById("voteLabelB").textContent = poll.labelB;
 
-      bindImageWithFallback(document.getElementById("resImgA"), poll.imgUrlA);
-      bindImageWithFallback(document.getElementById("resImgB"), poll.imgUrlB);
+      document.getElementById("resImgA").src = poll.imgUrlA;
+      document.getElementById("resImgB").src = poll.imgUrlB;
       document.getElementById("resLabelA").textContent = poll.labelA;
       document.getElementById("resLabelB").textContent = poll.labelB;
 
@@ -942,7 +830,6 @@
         window.history.pushState({}, "", cleanUrl);
       } catch (e) {}
       document.getElementById("voteView").classList.add("hidden");
-      document.getElementById("debugBtn").classList.add("hidden");
       document.getElementById("createView").classList.remove("hidden");
     }
 
