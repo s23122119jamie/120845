@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什麼？隨機抽籤機</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+            color: #0f172a;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 24px;
+            padding: 36px 28px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .main-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0284c7;
+            margin-bottom: 24px;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bounce-animation {
+            animation: bounce 0.6s cubic-bezier(0.36, 0, 0.66, 1.54);
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.15); }
+            70% { transform: scale(0.95); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-card {
+            margin-bottom: 24px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .food-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 16px;
+            background-color: #e0f2fe;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 16px;
+        }
+
+        .map-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 20px;
+            background-color: #f0f9ff;
+            color: #0284c7;
+            border: 2px solid #38bdf8;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .map-btn:hover {
+            background-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .draw-btn {
+            width: 100%;
+            padding: 16px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .draw-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(2, 132, 199, 0.4);
+        }
+
+        .draw-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* 自訂面板切換按鈕 */
+        .toggle-settings-btn {
+            margin-top: 16px;
+            background: transparent;
+            border: none;
+            color: #0284c7;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .toggle-settings-btn:hover {
+            background: #e0f2fe;
+        }
+
+        /* 管理面板樣式 */
+        .settings-panel {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #bae6fd;
+            text-align: left;
+        }
+
+        .settings-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reset-btn {
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f1f5f9;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .food-item-edit {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .url-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .url-input:focus {
+            border-color: #0284c7;
+        }
+
+        .upload-label {
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .upload-label:hover {
+            background: #bae6fd;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* 新增食物表單 */
+        .add-food-box {
+            margin-top: 14px;
+            background: #f0f9ff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px dashed #38bdf8;
+        }
+
+        .add-food-box input {
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 8px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            background: #0369a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="title" class="main-title">今天吃什麼？</h1>
+        
+        <div id="result-card" class="result-card hidden">
+            <img id="food-image" src="" alt="美食圖片" class="food-img">
+            <div class="card-action">
+                <a id="map-button" href="#" target="_blank" rel="noopener noreferrer" class="map-btn">
+                    🧭 馬上出發 (Google Map)
+                </a>
+            </div>
+        </div>
+
+        <button id="draw-btn" class="draw-btn">點我抽籤</button>
+
+        <button id="toggle-settings-btn" class="toggle-settings-btn">⚙️ 自訂照片與菜單</button>
+
+        <!-- 自訂菜單與照片面板 -->
+        <div id="settings-panel" class="settings-panel hidden">
+            <div class="settings-title">
+                <span>點擊輸入框貼上網址，或選擇本機照片：</span>
+                <button id="reset-btn" class="reset-btn">恢復預設</button>
+            </div>
+            
+            <div id="food-edit-list"></div>
+
+            <!-- 新增選項 -->
+            <div class="add-food-box">
+                <input type="text" id="new-food-name" placeholder="新增食物名稱 (例如：拉麵 🍜)">
+                <input type="text" id="new-food-img" placeholder="圖片網址 (選填，留白會自動產生預設圖)">
+                <button id="add-food-btn" class="add-btn">➕ 新增到抽籤名單</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const defaultFoodList = [
+                {
+                    name: "咖哩飯 🍛",
+                    image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+                    query: "咖哩飯"
+                },
+                {
+                    name: "米糕 🍚",
+                    image: "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80",
+                    query: "米糕"
+                },
+                {
+                    name: "麥當勞 🍔",
+                    image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80",
+                    query: "麥當勞"
+                },
+                {
+                    name: "燒肉 🥩",
+                    image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+                    query: "燒肉"
+                },
+                {
+                    name: "學餐 🍱",
+                    image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=800&q=80",
+                    query: "學生餐廳"
+                }
+            ];
+
+            // 從瀏覽器讀取已儲存的菜單，若無則使用預設值
+            let foodList = JSON.parse(localStorage.getItem('customFoodList')) || JSON.parse(JSON.stringify(defaultFoodList));
+
+            const titleEl = document.getElementById('title');
+            const drawBtn = document.getElementById('draw-btn');
+            const resultCardEl = document.getElementById('result-card');
+            const foodImgEl = document.getElementById('food-image');
+            const mapBtnEl = document.getElementById('map-button');
+
+            const toggleSettingsBtn = document.getElementById('toggle-settings-btn');
+            const settingsPanel = document.getElementById('settings-panel');
+            const foodEditListEl = document.getElementById('food-edit-list');
+            const resetBtn = document.getElementById('reset-btn');
+            const addFoodBtn = document.getElementById('add-food-btn');
+            const newFoodNameInput = document.getElementById('new-food-name');
+            const newFoodImgInput = document.getElementById('new-food-img');
+
+            let currentSelectedIndex = null;
+
+            function saveFoodList() {
+                try {
+                    localStorage.setItem('customFoodList', JSON.stringify(foodList));
+                } catch (e) {
+                    alert('照片檔案太大，瀏覽器空間不足！建議改用「圖片網址」或較小的照片。');
+                }
+            }
+
+            // 圖片載入失敗时的防呆圖
+            foodImgEl.onerror = () => {
+                foodImgEl.src = "https://placehold.co/800x450/e0f2fe/0284c7?text=Yummy+Food!";
+            };
+
+            // 渲染管理面板列表
+            function renderEditList() {
+                foodEditListEl.innerHTML = '';
+                foodList.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'food-item-edit';
+                    div.innerHTML = `
+                        <div class="item-header">
+                            <span class="item-name">${item.name}</span>
+                            ${foodList.length > 1 ? `<button class="delete-btn" data-index="${index}">刪除</button>` : ''}
+                        </div>
+                        <div class="url-row">
+                            <input type="text" class="url-input" data-index="${index}" value="${item.image.startsWith('data:') ? '已選擇本機照片' : item.image}" placeholder="貼上圖片網址...">
+                            <label class="upload-label">
+                                📁 選照片
+                                <input type="file" accept="image/*" class="file-input" data-index="${index}">
+                            </label>
+                        </div>
+                    `;
+                    foodEditListEl.appendChild(div);
+                });
+
+                // 綁定網址輸入修改事件
+                document.querySelectorAll('.url-input').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const idx = e.target.dataset.index;
+                        const val = e.target.value.trim();
+                        if (val && val !== '已選擇本機照片') {
+                            foodList[idx].image = val;
+                            saveFoodList();
+                            if (currentSelectedIndex == idx) {
+                                foodImgEl.src = val;
+                            }
+                        }
+                    });
+                });
+
+                // 綁定本機照片上傳事件
+                document.querySelectorAll('.file-input').forEach(fileInput => {
+                    fileInput.addEventListener('change', (e) => {
+                        const idx = e.target.dataset.index;
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                                foodList[idx].image = event.target.result;
+                                saveFoodList();
+                                renderEditList();
+                                if (currentSelectedIndex == idx) {
+                                    foodImgEl.src = event.target.result;
+                                }
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                });
+
+                // 綁定刪除事件
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = e.target.dataset.index;
+                        foodList.splice(idx, 1);
+                        saveFoodList();
+                        renderEditList();
+                    });
+                });
+            }
+
+            // 展開/收合設定面板
+            toggleSettingsBtn.addEventListener('click', () => {
+                settingsPanel.classList.toggle('hidden');
+                if (!settingsPanel.classList.contains('hidden')) {
+                    renderEditList();
+                }
+            });
+
+            // 新增食物選項
+            addFoodBtn.addEventListener('click', () => {
+                const name = newFoodNameInput.value.trim();
+                const img = newFoodImgInput.value.trim();
+                if (!name) {
+                    alert('請輸入食物名稱！');
+                    return;
+                }
+                const cleanQuery = name.replace(/[\u{1F300}-\u{1F9FF}]/gu, '').trim() || name;
+                foodList.push({
+                    name: name,
+                    image: img || `https://placehold.co/800x450/e0f2fe/0284c7?text=${encodeURIComponent(cleanQuery)}`,
+                    query: cleanQuery
+                });
+                saveFoodList();
+                newFoodNameInput.value = '';
+                newFoodImgInput.value = '';
+                renderEditList();
+            });
+
+            // 恢復預設值
+            resetBtn.addEventListener('click', () => {
+                if (confirm('確定要恢復成原本的 5 個預設選項與照片嗎？')) {
+                    foodList = JSON.parse(JSON.stringify(defaultFoodList));
+                    saveFoodList();
+                    renderEditList();
+                }
+            });
+
+            // 抽籤按鈕點擊事件
+            drawBtn.addEventListener('click', () => {
+                if (foodList.length === 0) {
+                    alert('請至少保留一個食物選項！');
+                    return;
+                }
+
+                titleEl.classList.remove('bounce-animation');
+                
+                const randomIndex = Math.floor(Math.random() * foodList.length);
+                currentSelectedIndex = randomIndex;
+                const selectedFood = foodList[randomIndex];
+
+                void titleEl.offsetWidth;
+
+                titleEl.textContent = `今天就吃：${selectedFood.name}`;
+                titleEl.classList.add('bounce-animation');
+
+                foodImgEl.src = selectedFood.image;
+                mapBtnEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedFood.query)}`;
+
+                resultCardEl.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
