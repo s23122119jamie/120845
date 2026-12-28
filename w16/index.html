@@ -2,11 +2,21 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>史迪奇 Ohana 校園＆打工行事曆</title>
-  <!-- 載入 Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>史迪奇 Ohana 校園與打工行事曆</title>
+
+  <!-- Web App / 手機桌面全螢幕設定 -->
+  <meta name="theme-color" content="#1D68C4" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="史迪奇行事曆" />
+
+  <!-- 內建史迪奇桌面圖示 (免額外圖檔) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231D68C4'/%3E%3Cg transform='translate(15,15) scale(1.5)'%3E%3Cellipse cx='22' cy='40' rx='18' ry='30' transform='rotate(-35 22 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='24' cy='42' rx='10' ry='20' transform='rotate(-35 24 42)' fill='%23FF94B2'/%3E%3Cellipse cx='78' cy='40' rx='18' ry='30' transform='rotate(35 78 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='76' cy='42' rx='10' ry='20' transform='rotate(35 76 42)' fill='%23FF94B2'/%3E%3Cellipse cx='50' cy='58' rx='32' ry='28' fill='%234DA8DA' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='36' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='64' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='38' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Cellipse cx='62' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Ccircle cx='40' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Ccircle cx='64' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='64' rx='9' ry='7' fill='%230B3C78'/%3E%3Cpath d='M 35 74 Q 50 82 65 74' stroke='%230B3C78' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231D68C4'/%3E%3Cg transform='translate(15,15) scale(1.5)'%3E%3Cellipse cx='22' cy='40' rx='18' ry='30' transform='rotate(-35 22 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='24' cy='42' rx='10' ry='20' transform='rotate(-35 24 42)' fill='%23FF94B2'/%3E%3Cellipse cx='78' cy='40' rx='18' ry='30' transform='rotate(35 78 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='76' cy='42' rx='10' ry='20' transform='rotate(35 76 42)' fill='%23FF94B2'/%3E%3Cellipse cx='50' cy='58' rx='32' ry='28' fill='%234DA8DA' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='36' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='64' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='38' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Cellipse cx='62' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Ccircle cx='40' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Ccircle cx='64' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='64' rx='9' ry='7' fill='%230B3C78'/%3E%3Cpath d='M 35 74 Q 50 82 65 74' stroke='%230B3C78' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入字體：Fredoka 與 Noto Sans TC -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -24,15 +34,16 @@
       background-image: radial-gradient(#cde4ff 1.5px, transparent 1.5px);
       background-size: 24px 24px;
       color: #1e293b;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 3rem);
+      -webkit-tap-highlight-color: transparent;
     }
-    /* 史迪奇粗深藍邊框卡片與陰影 */
     .stitch-card {
       background: white;
       border: 3px solid var(--stitch-navy);
       box-shadow: 6px 6px 0px var(--stitch-navy);
       border-radius: 1.25rem;
     }
-    /* 史迪奇按鈕按壓效果 */
     .stitch-btn {
       border: 2.5px solid var(--stitch-navy);
       box-shadow: 3px 3px 0px var(--stitch-navy);
@@ -42,7 +53,6 @@
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px var(--stitch-navy);
     }
-    /* 史迪奇耳朵懸停動畫 */
     .ear-left, .ear-right {
       transition: transform 0.3s ease;
       transform-origin: bottom center;
@@ -63,14 +73,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-12">
+<body class="min-h-screen">
 
   <!-- 頂部橫幅 -->
   <header class="max-w-6xl mx-auto px-4 pt-6 pb-4">
     <div class="stitch-card p-5 bg-gradient-to-r from-[#1D68C4] to-[#4DA8DA] text-white flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-4">
-        <!-- 可愛史迪奇 SVG 頭像（點擊換台詞，滑鼠移過耳朵會動） -->
-        <button id="stitch-avatar" onclick="changeQuote()" title="點我聽史迪奇說話！" class="cursor-pointer focus:outline-none bg-white/20 p-2 rounded-full border-2 border-[#0B3C78] shrink-0">
+        <button id="stitch-avatar" onclick="changeQuote()" title="點我聽史迪奇說話！" class="cursor-pointer focus:outline-none bg-white/20 p-2 rounded-full border-2 border-[#0B3C78]">
           <svg width="72" height="72" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <g class="ear-left">
               <ellipse cx="22" cy="40" rx="18" ry="30" transform="rotate(-35 22 40)" fill="#1D68C4" stroke="#0B3C78" stroke-width="4"/>
@@ -101,21 +110,28 @@
           </p>
         </div>
       </div>
-
-      <!-- 右上方操作按鈕群 -->
       <div class="flex flex-wrap gap-2 justify-center items-center">
-        <a id="school-pdf-link" href="https://wpc.stu.edu.tw/wp-content/uploads/sites/21/2026/05/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%A1%8C%E4%BA%8B%E6%9B%86%E5%AD%B8%E7%94%9F_1150415.pdf" target="_blank" rel="noopener noreferrer"
-           class="stitch-btn bg-[#FF94B2] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 hover:bg-[#ff7ea3]">
+        <button type="button" onclick="openSchoolCalendar()"
+           class="stitch-btn bg-[#FF94B2] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 hover:bg-[#ff7ea3] cursor-pointer">
           📄 <span id="school-pdf-label">STU 115行事曆 PDF</span>
-        </a>
-        <button onclick="openSchoolSettingsModal()" title="更改學校名稱與行事曆網址"
+        </button>
+        <button type="button" onclick="openSchoolSettingsModal()" title="更改學校名稱與行事曆網址"
                 class="stitch-btn bg-white text-[#0B3C78] font-bold px-3 py-2 rounded-xl text-sm hover:bg-blue-50">
           ⚙️ 學校設定
         </button>
-        <button onclick="openDailyWorkModal(new Date().toISOString().slice(0, 10))" class="stitch-btn bg-[#FF7F50] text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#f26e3d]">
+        <button type="button" onclick="exportBackupJSON()" title="將所有課表、班表與設定下載成 JSON 備份檔"
+                class="stitch-btn bg-[#E8FBF0] text-[#1E8449] font-bold px-3 py-2 rounded-xl text-sm hover:bg-[#d3f7e3]">
+          📤 匯出備份
+        </button>
+        <button type="button" onclick="document.getElementById('import-file-input').click()" title="從 JSON 備份檔還原資料"
+                class="stitch-btn bg-[#E6F4FF] text-[#1D68C4] font-bold px-3 py-2 rounded-xl text-sm hover:bg-[#cfe9ff]">
+          📥 匯入備份
+        </button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+        <button type="button" onclick="openDailyWorkModal(new Date().toISOString().slice(0, 10))" class="stitch-btn bg-[#FF7F50] text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#f26e3d]">
           💼 填寫當日班表
         </button>
-        <button onclick="openModal('weekly-class')" class="stitch-btn bg-[#FFD166] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#ffc642]">
+        <button type="button" onclick="openModal('weekly-class')" class="stitch-btn bg-[#FFD166] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#ffc642]">
           ＋ 新增課程/日程
         </button>
       </div>
@@ -137,9 +153,9 @@
       </div>
       <div class="stitch-card p-4 bg-[#E8FBF0]">
         <div class="text-xs font-bold text-[#1E8449] uppercase flex items-center justify-between gap-1">
-          <span>預估週薪 (時薪)</span>
+          <span>預估週薪 (預設時薪)</span>
           <input id="hourly-rate" type="number" value="196" min="0" onchange="saveRateAndRecalc()"
-                 class="w-16 text-right text-xs border-2 border-[#0B3C78] rounded px-1 bg-white text-[#0B3C78] font-bold" title="修改預設基本時薪">
+                 class="w-14 text-right text-xs border border-[#0B3C78] rounded px-1 bg-white text-[#0B3C78]" title="修改預設基本時薪">
         </div>
         <div class="text-2xl font-bold text-[#0B3C78] mt-1">$<span id="stat-wage">0</span></div>
         <div class="text-[11px] font-bold text-[#1E8449]">預估月總薪(含單日)：$<span id="stat-monthly-wage">0</span></div>
@@ -152,8 +168,8 @@
     </div>
   </section>
 
-  <!-- 雙分頁切換 -->
-  <nav class="max-w-6xl mx-auto px-4 mb-4 flex flex-wrap gap-3">
+  <!-- 分頁切換 -->
+  <nav class="max-w-6xl mx-auto px-4 mb-4 flex gap-3">
     <button id="tab-btn-calendar" onclick="switchTab('calendar')" class="stitch-btn tab-active font-bold px-5 py-2.5 rounded-xl text-sm md:text-base">
       📅 每日行事曆＆單日班表
     </button>
@@ -165,7 +181,7 @@
   <!-- 主內容區 -->
   <main class="max-w-6xl mx-auto px-4">
 
-    <!-- 分頁 1：每日行事曆＆單日班表 -->
+    <!-- 分頁 1：每日行事曆 -->
     <section id="view-calendar" class="stitch-card p-5">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
@@ -176,7 +192,6 @@
         <div class="flex flex-wrap gap-2 text-xs font-bold items-center">
           <span class="px-2.5 py-1 rounded-full bg-[#FFE4EC] text-[#C2185B] border border-[#0B3C78]">放假/補假</span>
           <span class="px-2.5 py-1 rounded-full bg-[#E6F4FF] text-[#1D68C4] border border-[#0B3C78]">學校行程</span>
-          <span class="px-2.5 py-1 rounded-full bg-[#E8FBF0] text-[#1E8449] border border-[#0B3C78]">校園活動</span>
           <span class="px-2.5 py-1 rounded-full bg-[#FF7F50] text-white border border-[#0B3C78]">當日班表</span>
           <button onclick="goToday()" class="stitch-btn bg-[#FFD166] text-[#0B3C78] px-3 py-1 rounded-full">回到本月</button>
         </div>
@@ -202,12 +217,12 @@
       </div>
     </section>
 
-    <!-- 分頁 2：週課表＆固定班表 -->
+    <!-- 分頁 2：週課表＆固定班表設定 -->
     <section id="view-schedule" class="stitch-card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-xl font-bold text-[#0B3C78]">我的每週課表與固定打工班表 (24小時制)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">點擊卡片即可<strong>編輯修改或刪除</strong>；點擊每天下方的「＋ 加固定班表」可快速排入每週固定班次！</p>
+          <p class="text-xs text-slate-500 mt-0.5">點擊卡片即可<strong>編輯修改</strong>；點擊每天下方的「＋ 加固定班表」可快速排入每週固定班次！</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#1D68C4] text-white">學校課程</span>
@@ -223,7 +238,7 @@
 
   </main>
 
-  <!-- 學校設定彈窗 -->
+  <!-- 學校行事曆網址設定視窗 -->
   <div id="school-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
     <div class="stitch-card bg-white w-full max-w-md p-6">
       <div class="flex items-center justify-between mb-4">
@@ -238,9 +253,9 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-[#0B3C78] mb-1">學校行事曆網址（PDF 或網頁連結）</label>
-          <input id="school-url-input" type="url" required placeholder="https://..."
+          <input id="school-url-input" type="text" required placeholder="https://..."
                  class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-sm font-mono">
-          <p class="text-[11px] text-slate-500 mt-1">※ 更改後會自動儲存在瀏覽器中，原本在月曆上自訂的單日班表與行程都會完整保留。</p>
+          <p class="text-[11px] text-slate-500 mt-1">※ 更改後只會替換上方按鈕的連結與名稱，原本在月曆上自訂的單日班表與行程都會完整保留。</p>
         </div>
         <div class="flex items-center justify-between pt-3">
           <button type="button" onclick="resetSchoolSettings()" class="stitch-btn bg-slate-100 text-slate-600 font-bold px-3 py-2 rounded-xl text-xs">恢復樹德預設</button>
@@ -253,7 +268,7 @@
     </div>
   </div>
 
-  <!-- 新增／編輯 彈出視窗 -->
+  <!-- 新增 / 編輯 行程與班表彈出視窗 -->
   <div id="event-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
     <div class="stitch-card bg-white w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -306,7 +321,6 @@
             <select id="form-end-time" onchange="autoCalcHours()" class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-sm font-mono"></select>
           </div>
 
-          <!-- 空班時間區塊 -->
           <div id="break-fields" class="col-span-2 grid grid-cols-2 gap-3 bg-[#FFF8F5] p-2.5 rounded-xl border border-dashed border-[#D35400]">
             <div class="col-span-2 flex items-center justify-between">
               <span class="text-xs font-bold text-[#D35400]">☕ 空班時間（休息／不計薪，選填）</span>
@@ -351,30 +365,61 @@
   </div>
 
   <script>
-    // 預設學校設定
+    // 動態注入 Web App Manifest (讓 Android Chrome 支援全螢幕獨立視窗安裝)
+    (function injectManifest() {
+      const manifest = {
+        name: "史迪奇 Ohana 校園＆打工行事曆",
+        short_name: "史迪奇行事曆",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#F0F8FF",
+        theme_color: "#1D68C4"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
     const DEFAULT_SCHOOL_NAME = 'STU 115行事曆 PDF';
     const DEFAULT_SCHOOL_URL = 'https://wpc.stu.edu.tw/wp-content/uploads/sites/21/2026/05/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%A1%8C%E4%BA%8B%E6%9B%86%E5%AD%B8%E7%94%9F_1150415.pdf';
 
-    // 安全讀取 localStorage
-    function safeLoad(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
+    let schoolConfig = JSON.parse(localStorage.getItem('stitch_school_config_v10')) || {
+      name: DEFAULT_SCHOOL_NAME,
+      url: DEFAULT_SCHOOL_URL
+    };
+
+    function normalizeUrl(rawUrl) {
+      let u = (rawUrl || '').trim();
+      if (!u) return DEFAULT_SCHOOL_URL;
+      if (!/^https?:\/\//i.test(u)) {
+        u = 'https://' + u;
+      }
+      return u;
+    }
+
+    function applySchoolConfig() {
+      const label = document.getElementById('school-pdf-label');
+      if (label) {
+        label.textContent = schoolConfig.name || DEFAULT_SCHOOL_NAME;
       }
     }
 
-    let schoolConfig = safeLoad('stitch_school_config_v1', {
-      name: DEFAULT_SCHOOL_NAME,
-      url: DEFAULT_SCHOOL_URL
-    });
-
-    function applySchoolConfig() {
-      const link = document.getElementById('school-pdf-link');
-      const label = document.getElementById('school-pdf-label');
-      link.href = schoolConfig.url || DEFAULT_SCHOOL_URL;
-      label.textContent = schoolConfig.name || DEFAULT_SCHOOL_NAME;
+    function openSchoolCalendar() {
+      const url = normalizeUrl(schoolConfig.url);
+      const newWin = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            alert('⚠️ 瀏覽器或預覽視窗擋住了自動跳轉！\n\n我已幫你複製好網址：\n' + url + '\n\n請開一個新的瀏覽器分頁直接貼上就能打開囉！');
+          }).catch(() => {
+            prompt('⚠️ 瀏覽器擋住了自動跳轉，請手動複製下方網址到新分頁打開：', url);
+          });
+        } else {
+          prompt('⚠️ 瀏覽器擋住了自動跳轉，請手動複製下方網址到新分頁打開：', url);
+        }
+      }
     }
 
     function openSchoolSettingsModal() {
@@ -394,37 +439,104 @@
     function saveSchoolSettings(e) {
       e.preventDefault();
       const name = document.getElementById('school-name-input').value.trim();
-      const url = document.getElementById('school-url-input').value.trim();
-      if (!name || !url) return;
+      const rawUrl = document.getElementById('school-url-input').value.trim();
+      if (!name || !rawUrl) {
+        alert('請輸入學校名稱與網址！');
+        return;
+      }
+      const url = normalizeUrl(rawUrl);
       schoolConfig = { name, url };
-      localStorage.setItem('stitch_school_config_v1', JSON.stringify(schoolConfig));
+      localStorage.setItem('stitch_school_config_v10', JSON.stringify(schoolConfig));
       applySchoolConfig();
       closeSchoolSettingsModal();
+      alert('✅ 已儲存新學校行事曆設定！\n現在點擊右上角粉紅色按鈕就能開啟。');
     }
 
     function resetSchoolSettings() {
       schoolConfig = { name: DEFAULT_SCHOOL_NAME, url: DEFAULT_SCHOOL_URL };
-      localStorage.setItem('stitch_school_config_v1', JSON.stringify(schoolConfig));
+      localStorage.setItem('stitch_school_config_v10', JSON.stringify(schoolConfig));
       document.getElementById('school-name-input').value = DEFAULT_SCHOOL_NAME;
       document.getElementById('school-url-input').value = DEFAULT_SCHOOL_URL;
       applySchoolConfig();
     }
 
-    // 史迪奇隨機台詞
+    function exportBackupJSON() {
+      const payload = {
+        app: 'stitch-ohana-planner',
+        version: 'v10',
+        exportedAt: new Date().toISOString(),
+        schoolConfig,
+        hourlyRate,
+        weeklyData,
+        customEvents
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `stitch-backup-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.weeklyData) || !Array.isArray(data.customEvents)) {
+            alert('⚠️ 檔案格式不正確，請確認選取的是本網頁匯出的 .json 備份檔。');
+            return;
+          }
+          const confirmMsg = `確定要匯入這個備份檔嗎？\n這會覆蓋目前的課表、班表與設定！\n\n• 固定課程/班表：${data.weeklyData.length} 筆\n• 自訂行程/單日班表：${data.customEvents.length} 筆`;
+          if (!confirm(confirmMsg)) return;
+
+          weeklyData = data.weeklyData;
+          customEvents = data.customEvents;
+          if (data.hourlyRate != null && !isNaN(Number(data.hourlyRate))) {
+            hourlyRate = Number(data.hourlyRate);
+          }
+          if (data.schoolConfig && data.schoolConfig.name && data.schoolConfig.url) {
+            schoolConfig = {
+              name: String(data.schoolConfig.name),
+              url: normalizeUrl(String(data.schoolConfig.url))
+            };
+            localStorage.setItem('stitch_school_config_v10', JSON.stringify(schoolConfig));
+          }
+
+          saveData();
+          applySchoolConfig();
+          updateDashboard();
+          renderCalendar();
+          renderSchedule();
+          alert('✅ 備份檔匯入成功！所有資料已更新。');
+        } catch (err) {
+          alert('❌ 讀取失敗：檔案內容不是有效的 JSON 格式。');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
     const quotes = [
       "「Ohana 代表家人，家人絕不會被遺忘或拋棄——你的課表和班表也是！」",
-      "「Aloha！空班時間記得好好休息、吃頓飯再上工喔！」",
+      "「記得定期按『匯出備份』存檔，換手機也能一鍵還原喔！」",
       "「烘焙課跟廚藝課加油，記得留一塊餅乾給史迪奇！」",
       "「努力打工賺錢，也要記得好好吃飯跟睡覺喔！」",
       "「點右上角的『學校設定』就可以隨時換成別間學校的行事曆網址喔！」"
     ];
 
     function changeQuote() {
-      const quoteEl = document.getElementById('stitch-quote');
-      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('stitch-quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
     }
 
-    // 初始化 24 小時制時間選單
     function initTimeSelects() {
       const startSel = document.getElementById('form-start-time');
       const endSel = document.getElementById('form-end-time');
@@ -457,7 +569,6 @@
       return diffMin;
     }
 
-    // 自動計算扣除空班後的實際工時
     function autoCalcHours() {
       const start = document.getElementById('form-start-time').value;
       const end = document.getElementById('form-end-time').value;
@@ -477,7 +588,6 @@
       document.getElementById('form-hours').value = Math.max(0.5, totalMin / 60).toFixed(1).replace(/\.0$/, '');
     }
 
-    // 樹德科技大學 115 學年度行事曆內建資料
     const STU_EVENTS = [
       { date: '2026-08-01', title: '115學年度第一學期開始', type: 'academic' },
       { date: '2026-08-03', title: '抵免/超減修/助學/就貸/減免申辦開始', type: 'academic' },
@@ -557,7 +667,6 @@
       { date: '2027-07-31', title: '第二學期結束', type: 'academic' }
     ];
 
-    // 預設大學課表資料
     const DEFAULT_WEEKLY = [
       { id: 101, day: 1, title: '大學領航-社會情緒學習', type: 'class', hours: 1, startTime: '11:10', endTime: '12:00', location: 'LB105', rate: null },
       { id: 102, day: 1, title: '應用程式設計', type: 'class', hours: 2, startTime: '13:10', endTime: '15:00', location: 'LB209', rate: null },
@@ -571,18 +680,17 @@
       { id: 502, day: 5, title: '烘焙產品製作與實務', type: 'class', hours: 4, startTime: '13:10', endTime: '17:00', location: 'AB219', rate: null }
     ];
 
-    let weeklyData = safeLoad('stitch_weekly_v1', DEFAULT_WEEKLY);
-    let customEvents = safeLoad('stitch_custom_events_v1', []);
-    let hourlyRate = Number(localStorage.getItem('stitch_hourly_rate_v1')) || 196;
+    let weeklyData = JSON.parse(localStorage.getItem('stitch_weekly_v10')) || DEFAULT_WEEKLY;
+    let customEvents = JSON.parse(localStorage.getItem('stitch_custom_events_v10')) || [];
+    let hourlyRate = Number(localStorage.getItem('stitch_hourly_rate_v10')) || 196;
 
-    // 預設顯示 2026年 12月
     let currentYear = 2026;
     let currentMonth = 11;
 
     function saveData() {
-      localStorage.setItem('stitch_weekly_v1', JSON.stringify(weeklyData));
-      localStorage.setItem('stitch_custom_events_v1', JSON.stringify(customEvents));
-      localStorage.setItem('stitch_hourly_rate_v1', hourlyRate);
+      localStorage.setItem('stitch_weekly_v10', JSON.stringify(weeklyData));
+      localStorage.setItem('stitch_custom_events_v10', JSON.stringify(customEvents));
+      localStorage.setItem('stitch_hourly_rate_v10', hourlyRate);
     }
 
     function saveRateAndRecalc() {
@@ -597,7 +705,6 @@
       return [...STU_EVENTS, ...customEvents];
     }
 
-    // 更新頂部數據儀表板
     function updateDashboard() {
       document.getElementById('hourly-rate').value = hourlyRate;
       const classHrs = weeklyData.filter(i => i.type === 'class').reduce((s, i) => s + Number(i.hours), 0);
@@ -642,7 +749,6 @@
       }
     }
 
-    // 渲染月曆
     function renderCalendar() {
       document.getElementById('calendar-title').textContent = `${currentYear}年 ${currentMonth + 1}月`;
       const grid = document.getElementById('calendar-grid');
@@ -716,7 +822,7 @@
                 </div>
                 ${detail}
               </div>
-              <div class="flex gap-2 shrink-0">
+              <div class="flex gap-2">
                 ${ev.type === 'daily-work' && ev.id ? `<button onclick="event.stopPropagation(); openEditDailyWork(${ev.id})" class="text-xs text-[#1D68C4] font-bold hover:underline">編輯</button>` : ''}
                 ${isCustom ? `<button onclick="event.stopPropagation(); deleteCustomEvent('${ev.id || ''}', '${ev.date}', '${ev.title.replace(/'/g, "\\'")}')" class="text-xs text-rose-500 font-bold hover:underline">刪除</button>` : ''}
               </div>
@@ -747,7 +853,6 @@
       updateDashboard();
     }
 
-    // 渲染週課表
     function renderSchedule() {
       const grid = document.getElementById('schedule-grid');
       const dayNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -1041,7 +1146,6 @@
       closeModal();
     }
 
-    // 啟動初始化
     applySchoolConfig();
     initTimeSelects();
     updateDashboard();
