@@ -284,7 +284,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-bold text-[#0B3C78] mb-1">匯入年份</label>
             <input id="paper-year" type="number" value="2026" class="w-full border-2 border-[#0B3C78] rounded-lg px-2.5 py-1.5 text-sm">
@@ -293,14 +293,20 @@
             <label class="block text-xs font-bold text-[#0B3C78] mb-1">預設班表名稱</label>
             <input id="paper-default-title" type="text" value="打工" placeholder="例如：早午餐 / 咖啡廳" class="w-full border-2 border-[#0B3C78] rounded-lg px-2.5 py-1.5 text-sm">
           </div>
+          <div>
+            <label class="block text-xs font-bold text-[#9B5DE5] mb-1">只篩選我的名字</label>
+            <input id="paper-filter-name" type="text" onchange="savePaperFilterName()" placeholder="例如：小明（留空抓全部）"
+                   class="w-full border-2 border-[#9B5DE5] rounded-lg px-2.5 py-1.5 text-sm bg-[#FBF8FF]">
+          </div>
         </div>
+        <p class="text-[11px] text-slate-500 -mt-1">※ 全部人的班表可在上方填入你的名字，系統會<strong>只保留包含該名字的行</strong>，過濾其他同事的班次。</p>
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-bold text-[#0B3C78]">步驟 2：確認或直接貼上班表文字</label>
-            <span class="text-[10px] text-slate-500">格式如：12/28 10:00-18:00</span>
+            <span class="text-[10px] text-slate-500">格式如：12/28 小明 10:00-18:00</span>
           </div>
-          <textarea id="paper-text" rows="5" placeholder="例如：&#10;12/28 10:00-18:00&#10;12/29 18:00~22:00&#10;12/30 10:00-22:00 空班14:00-17:00"
+          <textarea id="paper-text" rows="5" placeholder="例如：&#10;12/28 小明 10:00-18:00&#10;12/28 小華 12:00-20:00&#10;12/29 小明 18:00~22:00&#10;12/30 小明 10:00-22:00 空班14:00-17:00"
                     class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-xs font-mono"></textarea>
           <button type="button" onclick="parsePaperText()" class="mt-2 stitch-btn bg-[#1D68C4] text-white font-bold px-4 py-1.5 rounded-lg text-xs">
             🔍 解析文字並預覽
@@ -541,12 +547,18 @@
       applySchoolConfig();
     }
 
-    // ===== 匯入紙本班表 (OCR) =====
+    // ===== 匯入紙本班表 (OCR + 姓名篩選) =====
     let paperImageFile = null;
     let parsedPaperShifts = [];
 
+    function savePaperFilterName() {
+      const val = document.getElementById('paper-filter-name').value.trim();
+      localStorage.setItem('stitch_paper_filter_name_v10', val);
+    }
+
     function openPaperModal() {
       document.getElementById('paper-year').value = currentYear;
+      document.getElementById('paper-filter-name').value = localStorage.getItem('stitch_paper_filter_name_v10') || '';
       document.getElementById('paper-ocr-status').textContent = '';
       document.getElementById('paper-parsed-section').classList.add('hidden');
       document.getElementById('paper-import-btn').disabled = true;
@@ -586,12 +598,15 @@
         return;
       }
       btn.disabled = true;
-      statusEl.textContent = '辨識中... 0%';
+      statusEl.textContent = '載入中/辨識中... 0%';
       try {
-        const result = await Tesseract.recognize(paperImageFile, 'eng', {
+        // 使用繁體中文 + 英文模型以支援姓名辨識
+        const result = await Tesseract.recognize(paperImageFile, 'chi_tra+eng', {
           logger: m => {
             if (m.status === 'recognizing text') {
               statusEl.textContent = `辨識中... ${Math.round((m.progress || 0) * 100)}%`;
+            } else if (m.status === 'loading language traineddata') {
+              statusEl.textContent = '正在下載繁體中文辨識包...';
             }
           }
         });
@@ -618,6 +633,9 @@
       const raw = document.getElementById('paper-text').value || '';
       const year = Number(document.getElementById('paper-year').value) || currentYear;
       const defaultTitle = document.getElementById('paper-default-title').value.trim() || '打工';
+      const filterName = (document.getElementById('paper-filter-name').value || '').trim();
+      savePaperFilterName();
+
       const lines = raw.split(/\r?\n/);
 
       parsedPaperShifts = [];
@@ -625,9 +643,17 @@
       const fullDateRegex = /(\d{4})[-/](\d{1,2})[-/](\d{1,2})/;
       const shortDateRegex = /(\d{1,2})[/-](\d{1,2})/;
 
+      let skippedByName = 0;
+
       lines.forEach(line => {
         const clean = line.trim();
         if (!clean) return;
+
+        // 若有填寫「只篩選我的名字」，自動跳過沒有出現該名字的行
+        if (filterName && !clean.toLowerCase().includes(filterName.toLowerCase())) {
+          skippedByName++;
+          return;
+        }
 
         let dateStr = null;
         const fullMatch = clean.match(fullDateRegex);
@@ -682,7 +708,10 @@
       countEl.textContent = parsedPaperShifts.length;
 
       if (parsedPaperShifts.length === 0) {
-        list.innerHTML = `<div class="text-xs text-rose-500 p-2 bg-rose-50 rounded-lg">找不到符合「日期 + 時間」的資料，請檢查每行是否包含例如 <code>12/28 10:00-18:00</code>。</div>`;
+        const hint = filterName
+          ? `找不到同時包含「<strong>${filterName}</strong>」且符合「日期 + 時間」的資料（已略過 ${skippedByName} 行）。`
+          : `找不到符合「日期 + 時間」的資料，請檢查每行是否包含例如 <code>12/28 10:00-18:00</code>。`;
+        list.innerHTML = `<div class="text-xs text-rose-500 p-2 bg-rose-50 rounded-lg">${hint}</div>`;
         importBtn.disabled = true;
       } else {
         importBtn.disabled = false;
@@ -795,7 +824,7 @@
 
     const quotes = [
       "「Ohana 代表家人，家人絕不會被遺忘或拋棄——你的課表和班表也是！」",
-      "「拍張紙本班表按『匯入紙本班表』，就能自動幫你排進月曆喔！」",
+      "「全部人的班表只要填上你的名字，就能只匯入你的班次喔！」",
       "「記得定期按『匯出備份』存檔，換手機也能一鍵還原喔！」",
       "「努力打工賺錢，也要記得好好吃飯跟睡覺喔！」",
       "「點右上角的『學校設定』就可以隨時換成別間學校的行事曆網址喔！」"
