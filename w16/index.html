@@ -259,10 +259,20 @@
               <div class="font-bold text-[#5A2D9C]">步驟 1：拍紙本班表或選取照片</div>
               <div class="text-xs text-slate-600 mt-0.5">也可以直接跳到步驟 2 貼上手機複製的文字</div>
             </div>
-            <label class="stitch-btn bg-[#9B5DE5] text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-              拍照 / 選圖
-              <input id="paper-image-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePaperImageSelect(event)">
-            </label>
+            <div class="flex gap-2">
+              <button type="button" onclick="document.getElementById('paper-image-input').click()"
+                      class="stitch-btn bg-[#9B5DE5] text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+                🖼️ 從相簿選圖
+              </button>
+              <button type="button" onclick="document.getElementById('paper-camera-input').click()"
+                      class="stitch-btn bg-white text-[#5A2D9C] font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+                📷 直接拍照
+              </button>
+            </div>
+            <!-- 相簿選圖（不加 capture，避免鎖死只能開相機） -->
+            <input id="paper-image-input" type="file" accept="image/*" class="hidden" onchange="handlePaperImageSelect(event)">
+            <!-- 直接拍照（僅在需要直接開鏡頭時使用） -->
+            <input id="paper-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePaperImageSelect(event)">
           </div>
           <img id="paper-preview" class="hidden mt-3 max-h-48 w-full object-contain rounded-lg border border-[#0B3C78]/20 bg-white" alt="班表預覽" />
           <div class="mt-2 flex items-center gap-2">
