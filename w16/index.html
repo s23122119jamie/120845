@@ -17,6 +17,8 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231D68C4'/%3E%3Cg transform='translate(15,15) scale(1.5)'%3E%3Cellipse cx='22' cy='40' rx='18' ry='30' transform='rotate(-35 22 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='24' cy='42' rx='10' ry='20' transform='rotate(-35 24 42)' fill='%23FF94B2'/%3E%3Cellipse cx='78' cy='40' rx='18' ry='30' transform='rotate(35 78 40)' fill='%231D68C4' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='76' cy='42' rx='10' ry='20' transform='rotate(35 76 42)' fill='%23FF94B2'/%3E%3Cellipse cx='50' cy='58' rx='32' ry='28' fill='%234DA8DA' stroke='%230B3C78' stroke-width='4'/%3E%3Cellipse cx='36' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='64' cy='56' rx='11' ry='13' fill='%237CC6FE'/%3E%3Cellipse cx='38' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Cellipse cx='62' cy='56' rx='7' ry='9' fill='%230B3C78'/%3E%3Ccircle cx='40' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Ccircle cx='64' cy='52' r='2.8' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='64' rx='9' ry='7' fill='%230B3C78'/%3E%3Cpath d='M 35 74 Q 50 82 65 74' stroke='%230B3C78' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 前端 OCR 文字辨識套件 (用於匯入紙本班表照片) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -118,6 +120,10 @@
         <button type="button" onclick="openSchoolSettingsModal()" title="更改學校名稱與行事曆網址"
                 class="stitch-btn bg-white text-[#0B3C78] font-bold px-3 py-2 rounded-xl text-sm hover:bg-blue-50">
           ⚙️ 學校設定
+        </button>
+        <button type="button" onclick="openPaperModal()" title="拍照或上傳紙本班表自動辨識匯入"
+                class="stitch-btn bg-[#9B5DE5] text-white font-bold px-3.5 py-2 rounded-xl text-sm hover:bg-[#8445cf]">
+          📷 匯入紙本班表
         </button>
         <button type="button" onclick="exportBackupJSON()" title="將所有課表、班表與設定下載成 JSON 備份檔"
                 class="stitch-btn bg-[#E8FBF0] text-[#1E8449] font-bold px-3 py-2 rounded-xl text-sm hover:bg-[#d3f7e3]">
@@ -237,6 +243,75 @@
     </section>
 
   </main>
+
+  <!-- 匯入紙本班表 (OCR 照片辨識) 視窗 -->
+  <div id="paper-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
+    <div class="stitch-card bg-white w-full max-w-lg p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl font-bold text-[#0B3C78]">📷 匯入紙本班表</h3>
+        <button onclick="closePaperModal()" class="text-[#0B3C78] font-bold text-xl">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="bg-[#F5F0FF] border-2 border-dashed border-[#9B5DE5] rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-[#5A2D9C]">步驟 1：拍紙本班表或選取照片</div>
+              <div class="text-xs text-slate-600 mt-0.5">也可以直接跳到步驟 2 貼上手機複製的文字</div>
+            </div>
+            <label class="stitch-btn bg-[#9B5DE5] text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+              拍照 / 選圖
+              <input id="paper-image-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePaperImageSelect(event)">
+            </label>
+          </div>
+          <img id="paper-preview" class="hidden mt-3 max-h-48 w-full object-contain rounded-lg border border-[#0B3C78]/20 bg-white" alt="班表預覽" />
+          <div class="mt-2 flex items-center gap-2">
+            <button id="paper-ocr-btn" type="button" onclick="runPaperOCR()" disabled
+                    class="stitch-btn bg-[#FFD166] text-[#0B3C78] font-bold px-3 py-1.5 rounded-lg text-xs disabled:opacity-40 disabled:cursor-not-allowed">
+              ✨ 開始辨識文字
+            </button>
+            <span id="paper-ocr-status" class="text-xs font-bold text-[#5A2D9C]"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-[#0B3C78] mb-1">匯入年份</label>
+            <input id="paper-year" type="number" value="2026" class="w-full border-2 border-[#0B3C78] rounded-lg px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0B3C78] mb-1">預設班表名稱</label>
+            <input id="paper-default-title" type="text" value="打工" placeholder="例如：早午餐 / 咖啡廳" class="w-full border-2 border-[#0B3C78] rounded-lg px-2.5 py-1.5 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-[#0B3C78]">步驟 2：確認或直接貼上班表文字</label>
+            <span class="text-[10px] text-slate-500">格式如：12/28 10:00-18:00</span>
+          </div>
+          <textarea id="paper-text" rows="5" placeholder="例如：&#10;12/28 10:00-18:00&#10;12/29 18:00~22:00&#10;12/30 10:00-22:00 空班14:00-17:00"
+                    class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-xs font-mono"></textarea>
+          <button type="button" onclick="parsePaperText()" class="mt-2 stitch-btn bg-[#1D68C4] text-white font-bold px-4 py-1.5 rounded-lg text-xs">
+            🔍 解析文字並預覽
+          </button>
+        </div>
+
+        <div id="paper-parsed-section" class="hidden pt-2 border-t-2 border-dashed border-[#0B3C78]/20">
+          <div class="font-bold text-[#0B3C78] text-xs mb-2">步驟 3：勾選要匯入的班次（共解析出 <span id="paper-parsed-count">0</span> 筆）</div>
+          <div id="paper-parsed-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closePaperModal()" class="stitch-btn bg-gray-100 text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm">關閉</button>
+          <button id="paper-import-btn" type="button" onclick="confirmPaperImport()" disabled
+                  class="stitch-btn bg-[#2ECC71] text-white font-bold px-5 py-2 rounded-xl text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            ✅ 一鍵匯入
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 學校行事曆網址設定視窗 -->
   <div id="school-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
@@ -365,7 +440,7 @@
   </div>
 
   <script>
-    // 動態注入 Web App Manifest (讓 Android Chrome 支援全螢幕獨立視窗安裝)
+    // 動態注入 Web App Manifest
     (function injectManifest() {
       const manifest = {
         name: "史迪奇 Ohana 校園＆打工行事曆",
@@ -393,17 +468,13 @@
     function normalizeUrl(rawUrl) {
       let u = (rawUrl || '').trim();
       if (!u) return DEFAULT_SCHOOL_URL;
-      if (!/^https?:\/\//i.test(u)) {
-        u = 'https://' + u;
-      }
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
       return u;
     }
 
     function applySchoolConfig() {
       const label = document.getElementById('school-pdf-label');
-      if (label) {
-        label.textContent = schoolConfig.name || DEFAULT_SCHOOL_NAME;
-      }
+      if (label) label.textContent = schoolConfig.name || DEFAULT_SCHOOL_NAME;
     }
 
     function openSchoolCalendar() {
@@ -458,6 +529,193 @@
       document.getElementById('school-name-input').value = DEFAULT_SCHOOL_NAME;
       document.getElementById('school-url-input').value = DEFAULT_SCHOOL_URL;
       applySchoolConfig();
+    }
+
+    // ===== 匯入紙本班表 (OCR) =====
+    let paperImageFile = null;
+    let parsedPaperShifts = [];
+
+    function openPaperModal() {
+      document.getElementById('paper-year').value = currentYear;
+      document.getElementById('paper-ocr-status').textContent = '';
+      document.getElementById('paper-parsed-section').classList.add('hidden');
+      document.getElementById('paper-import-btn').disabled = true;
+      parsedPaperShifts = [];
+      const modal = document.getElementById('paper-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePaperModal() {
+      const modal = document.getElementById('paper-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handlePaperImageSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      paperImageFile = file;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = document.getElementById('paper-preview');
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+        document.getElementById('paper-ocr-btn').disabled = false;
+        document.getElementById('paper-ocr-status').textContent = '已載入照片，請點擊「開始辨識文字」';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runPaperOCR() {
+      if (!paperImageFile) return;
+      const statusEl = document.getElementById('paper-ocr-status');
+      const btn = document.getElementById('paper-ocr-btn');
+      if (typeof Tesseract === 'undefined') {
+        statusEl.textContent = '⚠️ 辨識套件載入失敗，請改用手機複製文字貼上';
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = '辨識中... 0%';
+      try {
+        const result = await Tesseract.recognize(paperImageFile, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              statusEl.textContent = `辨識中... ${Math.round((m.progress || 0) * 100)}%`;
+            }
+          }
+        });
+        document.getElementById('paper-text').value = result.data.text || '';
+        statusEl.textContent = '✅ 辨識完成！請確認文字後按「解析文字」';
+        parsePaperText();
+      } catch (err) {
+        statusEl.textContent = '❌ 辨識失敗，請確認照片清晰或直接貼上文字';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function padTime(t) {
+      const parts = t.replace('：', ':').split(':');
+      if (parts.length !== 2) return null;
+      const h = String(Number(parts[0])).padStart(2, '0');
+      const m = String(Number(parts[1])).padStart(2, '0');
+      if (Number(h) < 0 || Number(h) > 23 || Number(m) < 0 || Number(m) > 59) return null;
+      return `${h}:${m}`;
+    }
+
+    function parsePaperText() {
+      const raw = document.getElementById('paper-text').value || '';
+      const year = Number(document.getElementById('paper-year').value) || currentYear;
+      const defaultTitle = document.getElementById('paper-default-title').value.trim() || '打工';
+      const lines = raw.split(/\r?\n/);
+
+      parsedPaperShifts = [];
+      const timeRangeRegex = /(\d{1,2}[:：]\d{2})\s*[-~～–—]\s*(\d{1,2}[:：]\d{2})/g;
+      const fullDateRegex = /(\d{4})[-/](\d{1,2})[-/](\d{1,2})/;
+      const shortDateRegex = /(\d{1,2})[/-](\d{1,2})/;
+
+      lines.forEach(line => {
+        const clean = line.trim();
+        if (!clean) return;
+
+        let dateStr = null;
+        const fullMatch = clean.match(fullDateRegex);
+        if (fullMatch) {
+          dateStr = `${fullMatch[1]}-${String(fullMatch[2]).padStart(2, '0')}-${String(fullMatch[3]).padStart(2, '0')}`;
+        } else {
+          const shortMatch = clean.match(shortDateRegex);
+          if (shortMatch) {
+            const mo = Number(shortMatch[1]);
+            const da = Number(shortMatch[2]);
+            if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+              dateStr = `${year}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`;
+            }
+          }
+        }
+        if (!dateStr) return;
+
+        const ranges = [...clean.matchAll(timeRangeRegex)];
+        if (ranges.length === 0) return;
+
+        const startTime = padTime(ranges[0][1]);
+        const endTime = padTime(ranges[0][2]);
+        if (!startTime || !endTime) return;
+
+        let breakStart = null;
+        let breakEnd = null;
+        let totalMin = calcMinutesDiff(startTime, endTime);
+
+        if (ranges.length >= 2) {
+          const bs = padTime(ranges[1][1]);
+          const be = padTime(ranges[1][2]);
+          if (bs && be) {
+            const bMin = calcMinutesDiff(bs, be);
+            if (bMin < totalMin) {
+              breakStart = bs;
+              breakEnd = be;
+              totalMin -= bMin;
+            }
+          }
+        }
+
+        const hours = Number(Math.max(0.5, totalMin / 60).toFixed(1).replace(/\.0$/, ''));
+        parsedPaperShifts.push({ date: dateStr, title: defaultTitle, startTime, endTime, breakStart, breakEnd, hours, checked: true });
+      });
+
+      const section = document.getElementById('paper-parsed-section');
+      const list = document.getElementById('paper-parsed-list');
+      const countEl = document.getElementById('paper-parsed-count');
+      const importBtn = document.getElementById('paper-import-btn');
+
+      section.classList.remove('hidden');
+      countEl.textContent = parsedPaperShifts.length;
+
+      if (parsedPaperShifts.length === 0) {
+        list.innerHTML = `<div class="text-xs text-rose-500 p-2 bg-rose-50 rounded-lg">找不到符合「日期 + 時間」的資料，請檢查每行是否包含例如 <code>12/28 10:00-18:00</code>。</div>`;
+        importBtn.disabled = true;
+      } else {
+        importBtn.disabled = false;
+        list.innerHTML = parsedPaperShifts.map((s, idx) => `
+          <label class="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#0B3C78]/20 bg-[#FFF8F5] text-xs cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" checked onchange="parsedPaperShifts[${idx}].checked = this.checked" class="w-4 h-4 accent-[#2ECC71]">
+              <div>
+                <div class="font-bold text-[#0B3C78]">${s.date}｜${s.title}</div>
+                <div class="font-mono text-[#D35400]">${s.startTime}-${s.endTime} (${s.hours}h)${s.breakStart ? `｜☕ 空班 ${s.breakStart}-${s.breakEnd}` : ''}</div>
+              </div>
+            </div>
+          </label>
+        `).join('');
+      }
+    }
+
+    function confirmPaperImport() {
+      const toAdd = parsedPaperShifts.filter(s => s.checked);
+      if (toAdd.length === 0) {
+        alert('請至少勾選一筆班次！');
+        return;
+      }
+      toAdd.forEach((s, i) => {
+        customEvents.push({
+          id: Date.now() + i,
+          date: s.date,
+          title: s.title,
+          type: 'daily-work',
+          startTime: s.startTime,
+          endTime: s.endTime,
+          breakStart: s.breakStart,
+          breakEnd: s.breakEnd,
+          hours: s.hours,
+          location: '',
+          rate: null
+        });
+      });
+      saveData();
+      renderCalendar();
+      updateDashboard();
+      closePaperModal();
+      alert(`✅ 成功匯入 ${toAdd.length} 筆紙本班表！`);
     }
 
     function exportBackupJSON() {
@@ -527,8 +785,8 @@
 
     const quotes = [
       "「Ohana 代表家人，家人絕不會被遺忘或拋棄——你的課表和班表也是！」",
+      "「拍張紙本班表按『匯入紙本班表』，就能自動幫你排進月曆喔！」",
       "「記得定期按『匯出備份』存檔，換手機也能一鍵還原喔！」",
-      "「烘焙課跟廚藝課加油，記得留一塊餅乾給史迪奇！」",
       "「努力打工賺錢，也要記得好好吃飯跟睡覺喔！」",
       "「點右上角的『學校設定』就可以隨時換成別間學校的行事曆網址喔！」"
     ];
@@ -580,9 +838,7 @@
       const bEnd = document.getElementById('form-break-end').value;
       if ((mode === 'daily-work' || mode === 'weekly-work') && bStart && bEnd) {
         const breakMin = calcMinutesDiff(bStart, bEnd);
-        if (breakMin < totalMin) {
-          totalMin -= breakMin;
-        }
+        if (breakMin < totalMin) totalMin -= breakMin;
       }
 
       document.getElementById('form-hours').value = Math.max(0.5, totalMin / 60).toFixed(1).replace(/\.0$/, '');
