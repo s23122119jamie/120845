@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>史迪奇 Ohana 校園＆打工行事曆</title>
-  <!-- 載入 Tailwind CSS -->
+  <title>史迪奇 Ohana 校園與打工行事曆</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入字體：Fredoka 與 Noto Sans TC -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -25,14 +23,12 @@
       background-size: 24px 24px;
       color: #1e293b;
     }
-    /* 史迪奇粗深藍邊框卡片與陰影 */
     .stitch-card {
       background: white;
       border: 3px solid var(--stitch-navy);
       box-shadow: 6px 6px 0px var(--stitch-navy);
       border-radius: 1.25rem;
     }
-    /* 史迪奇按鈕按壓效果 */
     .stitch-btn {
       border: 2.5px solid var(--stitch-navy);
       box-shadow: 3px 3px 0px var(--stitch-navy);
@@ -42,7 +38,6 @@
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px var(--stitch-navy);
     }
-    /* 史迪奇耳朵懸停動畫 */
     .ear-left, .ear-right {
       transition: transform 0.3s ease;
       transform-origin: bottom center;
@@ -69,8 +64,7 @@
   <header class="max-w-6xl mx-auto px-4 pt-6 pb-4">
     <div class="stitch-card p-5 bg-gradient-to-r from-[#1D68C4] to-[#4DA8DA] text-white flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-4">
-        <!-- 可愛史迪奇 SVG 頭像（點擊換台詞，滑鼠移過耳朵會動） -->
-        <button id="stitch-avatar" onclick="changeQuote()" title="點我聽史迪奇說話！" class="cursor-pointer focus:outline-none bg-white/20 p-2 rounded-full border-2 border-[#0B3C78] shrink-0">
+        <button id="stitch-avatar" onclick="changeQuote()" title="點我聽史迪奇說話！" class="cursor-pointer focus:outline-none bg-white/20 p-2 rounded-full border-2 border-[#0B3C78]">
           <svg width="72" height="72" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <g class="ear-left">
               <ellipse cx="22" cy="40" rx="18" ry="30" transform="rotate(-35 22 40)" fill="#1D68C4" stroke="#0B3C78" stroke-width="4"/>
@@ -101,21 +95,19 @@
           </p>
         </div>
       </div>
-
-      <!-- 右上方操作按鈕群 -->
       <div class="flex flex-wrap gap-2 justify-center items-center">
         <a id="school-pdf-link" href="https://wpc.stu.edu.tw/wp-content/uploads/sites/21/2026/05/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%A1%8C%E4%BA%8B%E6%9B%86%E5%AD%B8%E7%94%9F_1150415.pdf" target="_blank" rel="noopener noreferrer"
            class="stitch-btn bg-[#FF94B2] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 hover:bg-[#ff7ea3]">
           📄 <span id="school-pdf-label">STU 115行事曆 PDF</span>
         </a>
-        <button onclick="openSchoolSettingsModal()" title="更改學校名稱與行事曆網址"
+        <button type="button" onclick="openSchoolSettingsModal()" title="更改學校名稱與行事曆網址"
                 class="stitch-btn bg-white text-[#0B3C78] font-bold px-3 py-2 rounded-xl text-sm hover:bg-blue-50">
           ⚙️ 學校設定
         </button>
-        <button onclick="openDailyWorkModal(new Date().toISOString().slice(0, 10))" class="stitch-btn bg-[#FF7F50] text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#f26e3d]">
+        <button type="button" onclick="openDailyWorkModal(getTodayStr())" class="stitch-btn bg-[#FF7F50] text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#f26e3d]">
           💼 填寫當日班表
         </button>
-        <button onclick="openModal('weekly-class')" class="stitch-btn bg-[#FFD166] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#ffc642]">
+        <button type="button" onclick="openModal('weekly-class')" class="stitch-btn bg-[#FFD166] text-[#0B3C78] font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#ffc642]">
           ＋ 新增課程/日程
         </button>
       </div>
@@ -137,9 +129,9 @@
       </div>
       <div class="stitch-card p-4 bg-[#E8FBF0]">
         <div class="text-xs font-bold text-[#1E8449] uppercase flex items-center justify-between gap-1">
-          <span>預估週薪 (時薪)</span>
+          <span>預估週薪 (預設時薪)</span>
           <input id="hourly-rate" type="number" value="196" min="0" onchange="saveRateAndRecalc()"
-                 class="w-16 text-right text-xs border-2 border-[#0B3C78] rounded px-1 bg-white text-[#0B3C78] font-bold" title="修改預設基本時薪">
+                 class="w-14 text-right text-xs border border-[#0B3C78] rounded px-1 bg-white text-[#0B3C78]" title="修改預設基本時薪">
         </div>
         <div class="text-2xl font-bold text-[#0B3C78] mt-1">$<span id="stat-wage">0</span></div>
         <div class="text-[11px] font-bold text-[#1E8449]">預估月總薪(含單日)：$<span id="stat-monthly-wage">0</span></div>
@@ -152,12 +144,12 @@
     </div>
   </section>
 
-  <!-- 雙分頁切換 -->
-  <nav class="max-w-6xl mx-auto px-4 mb-4 flex flex-wrap gap-3">
-    <button id="tab-btn-calendar" onclick="switchTab('calendar')" class="stitch-btn tab-active font-bold px-5 py-2.5 rounded-xl text-sm md:text-base">
+  <!-- 分頁切換 -->
+  <nav class="max-w-6xl mx-auto px-4 mb-4 flex gap-3">
+    <button id="tab-btn-calendar" type="button" onclick="switchTab('calendar')" class="stitch-btn tab-active font-bold px-5 py-2.5 rounded-xl text-sm md:text-base">
       📅 每日行事曆＆單日班表
     </button>
-    <button id="tab-btn-schedule" onclick="switchTab('schedule')" class="stitch-btn bg-white text-[#0B3C78] font-bold px-5 py-2.5 rounded-xl text-sm md:text-base">
+    <button id="tab-btn-schedule" type="button" onclick="switchTab('schedule')" class="stitch-btn bg-white text-[#0B3C78] font-bold px-5 py-2.5 rounded-xl text-sm md:text-base">
       🗓️ 週課表＆固定班表
     </button>
   </nav>
@@ -165,20 +157,19 @@
   <!-- 主內容區 -->
   <main class="max-w-6xl mx-auto px-4">
 
-    <!-- 分頁 1：每日行事曆＆單日班表 -->
+    <!-- 分頁 1：每日行事曆 -->
     <section id="view-calendar" class="stitch-card p-5">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
-          <button onclick="changeMonth(-1)" class="stitch-btn bg-[#E6F4FF] text-[#0B3C78] font-bold px-3 py-1 rounded-lg">◀</button>
+          <button type="button" onclick="changeMonth(-1)" class="stitch-btn bg-[#E6F4FF] text-[#0B3C78] font-bold px-3 py-1 rounded-lg">◀</button>
           <h2 id="calendar-title" class="text-xl md:text-2xl font-bold text-[#0B3C78] min-w-[160px] text-center">2026年 12月</h2>
-          <button onclick="changeMonth(1)" class="stitch-btn bg-[#E6F4FF] text-[#0B3C78] font-bold px-3 py-1 rounded-lg">▶</button>
+          <button type="button" onclick="changeMonth(1)" class="stitch-btn bg-[#E6F4FF] text-[#0B3C78] font-bold px-3 py-1 rounded-lg">▶</button>
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-bold items-center">
           <span class="px-2.5 py-1 rounded-full bg-[#FFE4EC] text-[#C2185B] border border-[#0B3C78]">放假/補假</span>
           <span class="px-2.5 py-1 rounded-full bg-[#E6F4FF] text-[#1D68C4] border border-[#0B3C78]">學校行程</span>
-          <span class="px-2.5 py-1 rounded-full bg-[#E8FBF0] text-[#1E8449] border border-[#0B3C78]">校園活動</span>
           <span class="px-2.5 py-1 rounded-full bg-[#FF7F50] text-white border border-[#0B3C78]">當日班表</span>
-          <button onclick="goToday()" class="stitch-btn bg-[#FFD166] text-[#0B3C78] px-3 py-1 rounded-full">回到本月</button>
+          <button type="button" onclick="goToday()" class="stitch-btn bg-[#FFD166] text-[#0B3C78] px-3 py-1 rounded-full">回到本月</button>
         </div>
       </div>
 
@@ -202,18 +193,18 @@
       </div>
     </section>
 
-    <!-- 分頁 2：週課表＆固定班表 -->
+    <!-- 分頁 2：週課表＆固定班表設定 -->
     <section id="view-schedule" class="stitch-card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-xl font-bold text-[#0B3C78]">我的每週課表與固定打工班表 (24小時制)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">點擊卡片即可<strong>編輯修改或刪除</strong>；點擊每天下方的「＋ 加固定班表」可快速排入每週固定班次！</p>
+          <p class="text-xs text-slate-500 mt-0.5">點擊卡片即可<strong>編輯修改</strong>；點擊每天下方的「＋ 加固定班表」可快速排入每週固定班次！</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#1D68C4] text-white">學校課程</span>
           <span class="px-2.5 py-1 rounded-full bg-[#FF7F50] text-white">打工上班</span>
           <span class="px-2.5 py-1 rounded-full bg-[#2ECC71] text-white">社團活動</span>
-          <button onclick="openModal('weekly-work')" class="stitch-btn bg-[#FF7F50] text-white px-3 py-1 rounded-full">＋ 新增固定班表</button>
+          <button type="button" onclick="openModal('weekly-work')" class="stitch-btn bg-[#FF7F50] text-white px-3 py-1 rounded-full">＋ 新增固定班表</button>
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -223,12 +214,12 @@
 
   </main>
 
-  <!-- 學校設定彈窗 -->
+  <!-- 學校行事曆網址設定視窗 -->
   <div id="school-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
     <div class="stitch-card bg-white w-full max-w-md p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-xl font-bold text-[#0B3C78]">⚙️ 更改學校行事曆連結</h3>
-        <button onclick="closeSchoolSettingsModal()" class="text-[#0B3C78] font-bold text-xl">✕</button>
+        <button type="button" onclick="closeSchoolSettingsModal()" class="text-[#0B3C78] font-bold text-xl">✕</button>
       </div>
       <form onsubmit="saveSchoolSettings(event)" class="space-y-3">
         <div>
@@ -240,7 +231,7 @@
           <label class="block text-xs font-bold text-[#0B3C78] mb-1">學校行事曆網址（PDF 或網頁連結）</label>
           <input id="school-url-input" type="url" required placeholder="https://..."
                  class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-sm font-mono">
-          <p class="text-[11px] text-slate-500 mt-1">※ 更改後會自動儲存在瀏覽器中，原本在月曆上自訂的單日班表與行程都會完整保留。</p>
+          <p class="text-[11px] text-slate-500 mt-1">※ 更改後只會替換上方按鈕的連結與名稱，原本在月曆上自訂的單日班表與行程都會完整保留。</p>
         </div>
         <div class="flex items-center justify-between pt-3">
           <button type="button" onclick="resetSchoolSettings()" class="stitch-btn bg-slate-100 text-slate-600 font-bold px-3 py-2 rounded-xl text-xs">恢復樹德預設</button>
@@ -253,12 +244,12 @@
     </div>
   </div>
 
-  <!-- 新增／編輯 彈出視窗 -->
+  <!-- 新增 / 編輯 行程與班表彈出視窗 -->
   <div id="event-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center p-4 z-50">
     <div class="stitch-card bg-white w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modal-title" class="text-xl font-bold text-[#0B3C78]">✨ 新增行程或班表</h3>
-        <button onclick="closeModal()" class="text-[#0B3C78] font-bold text-xl">✕</button>
+        <button type="button" onclick="closeModal()" class="text-[#0B3C78] font-bold text-xl">✕</button>
       </div>
       <form onsubmit="submitForm(event)" class="space-y-3">
         <input id="edit-id" type="hidden" value="">
@@ -306,7 +297,6 @@
             <select id="form-end-time" onchange="autoCalcHours()" class="w-full border-2 border-[#0B3C78] rounded-lg px-3 py-2 text-sm font-mono"></select>
           </div>
 
-          <!-- 空班時間區塊 -->
           <div id="break-fields" class="col-span-2 grid grid-cols-2 gap-3 bg-[#FFF8F5] p-2.5 rounded-xl border border-dashed border-[#D35400]">
             <div class="col-span-2 flex items-center justify-between">
               <span class="text-xs font-bold text-[#D35400]">☕ 空班時間（休息／不計薪，選填）</span>
@@ -351,21 +341,35 @@
   </div>
 
   <script>
-    // 預設學校設定
     const DEFAULT_SCHOOL_NAME = 'STU 115行事曆 PDF';
     const DEFAULT_SCHOOL_URL = 'https://wpc.stu.edu.tw/wp-content/uploads/sites/21/2026/05/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%A1%8C%E4%BA%8B%E6%9B%86%E5%AD%B8%E7%94%9F_1150415.pdf';
 
-    // 安全讀取 localStorage
-    function safeLoad(key, fallback) {
+    function safeLoadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed !== null && parsed !== undefined ? parsed : fallback;
+      } catch (err) {
         return fallback;
       }
     }
 
-    let schoolConfig = safeLoad('stitch_school_config_v1', {
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let schoolConfig = safeLoadJSON('stitch_school_config_v9', {
       name: DEFAULT_SCHOOL_NAME,
       url: DEFAULT_SCHOOL_URL
     });
@@ -373,13 +377,16 @@
     function applySchoolConfig() {
       const link = document.getElementById('school-pdf-link');
       const label = document.getElementById('school-pdf-label');
-      link.href = schoolConfig.url || DEFAULT_SCHOOL_URL;
-      label.textContent = schoolConfig.name || DEFAULT_SCHOOL_NAME;
+      const url = (schoolConfig && schoolConfig.url && /^https?:\/\//i.test(schoolConfig.url))
+        ? schoolConfig.url
+        : DEFAULT_SCHOOL_URL;
+      link.href = url;
+      label.textContent = (schoolConfig && schoolConfig.name) ? schoolConfig.name : DEFAULT_SCHOOL_NAME;
     }
 
     function openSchoolSettingsModal() {
-      document.getElementById('school-name-input').value = schoolConfig.name;
-      document.getElementById('school-url-input').value = schoolConfig.url;
+      document.getElementById('school-name-input').value = schoolConfig.name || DEFAULT_SCHOOL_NAME;
+      document.getElementById('school-url-input').value = schoolConfig.url || DEFAULT_SCHOOL_URL;
       const modal = document.getElementById('school-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -397,20 +404,23 @@
       const url = document.getElementById('school-url-input').value.trim();
       if (!name || !url) return;
       schoolConfig = { name, url };
-      localStorage.setItem('stitch_school_config_v1', JSON.stringify(schoolConfig));
+      try {
+        localStorage.setItem('stitch_school_config_v9', JSON.stringify(schoolConfig));
+      } catch (err) {}
       applySchoolConfig();
       closeSchoolSettingsModal();
     }
 
     function resetSchoolSettings() {
       schoolConfig = { name: DEFAULT_SCHOOL_NAME, url: DEFAULT_SCHOOL_URL };
-      localStorage.setItem('stitch_school_config_v1', JSON.stringify(schoolConfig));
+      try {
+        localStorage.setItem('stitch_school_config_v9', JSON.stringify(schoolConfig));
+      } catch (err) {}
       document.getElementById('school-name-input').value = DEFAULT_SCHOOL_NAME;
       document.getElementById('school-url-input').value = DEFAULT_SCHOOL_URL;
       applySchoolConfig();
     }
 
-    // 史迪奇隨機台詞
     const quotes = [
       "「Ohana 代表家人，家人絕不會被遺忘或拋棄——你的課表和班表也是！」",
       "「Aloha！空班時間記得好好休息、吃頓飯再上工喔！」",
@@ -420,11 +430,9 @@
     ];
 
     function changeQuote() {
-      const quoteEl = document.getElementById('stitch-quote');
-      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('stitch-quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
     }
 
-    // 初始化 24 小時制時間選單
     function initTimeSelects() {
       const startSel = document.getElementById('form-start-time');
       const endSel = document.getElementById('form-end-time');
@@ -432,7 +440,7 @@
       const bEndSel = document.getElementById('form-break-end');
       let options = '';
       for (let h = 0; h < 24; h++) {
-        for (let m of [0, 10, 20, 30, 40, 50]) {
+        for (const m of [0, 10, 20, 30, 40, 50]) {
           const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
           options += `<option value="${val}">${val}</option>`;
         }
@@ -457,7 +465,6 @@
       return diffMin;
     }
 
-    // 自動計算扣除空班後的實際工時
     function autoCalcHours() {
       const start = document.getElementById('form-start-time').value;
       const end = document.getElementById('form-end-time').value;
@@ -477,7 +484,6 @@
       document.getElementById('form-hours').value = Math.max(0.5, totalMin / 60).toFixed(1).replace(/\.0$/, '');
     }
 
-    // 樹德科技大學 115 學年度行事曆內建資料
     const STU_EVENTS = [
       { date: '2026-08-01', title: '115學年度第一學期開始', type: 'academic' },
       { date: '2026-08-03', title: '抵免/超減修/助學/就貸/減免申辦開始', type: 'academic' },
@@ -557,7 +563,6 @@
       { date: '2027-07-31', title: '第二學期結束', type: 'academic' }
     ];
 
-    // 預設大學課表資料
     const DEFAULT_WEEKLY = [
       { id: 101, day: 1, title: '大學領航-社會情緒學習', type: 'class', hours: 1, startTime: '11:10', endTime: '12:00', location: 'LB105', rate: null },
       { id: 102, day: 1, title: '應用程式設計', type: 'class', hours: 2, startTime: '13:10', endTime: '15:00', location: 'LB209', rate: null },
@@ -571,18 +576,24 @@
       { id: 502, day: 5, title: '烘焙產品製作與實務', type: 'class', hours: 4, startTime: '13:10', endTime: '17:00', location: 'AB219', rate: null }
     ];
 
-    let weeklyData = safeLoad('stitch_weekly_v1', DEFAULT_WEEKLY);
-    let customEvents = safeLoad('stitch_custom_events_v1', []);
-    let hourlyRate = Number(localStorage.getItem('stitch_hourly_rate_v1')) || 196;
+    let weeklyData = safeLoadJSON('stitch_weekly_v9', DEFAULT_WEEKLY);
+    if (!Array.isArray(weeklyData)) weeklyData = DEFAULT_WEEKLY;
 
-    // 預設顯示 2026年 12月
-    let currentYear = 2026;
-    let currentMonth = 11;
+    let customEvents = safeLoadJSON('stitch_custom_events_v9', []);
+    if (!Array.isArray(customEvents)) customEvents = [];
+
+    let hourlyRate = Number(safeLoadJSON('stitch_hourly_rate_v9', 196)) || 196;
+
+    const nowInit = new Date();
+    let currentYear = nowInit.getFullYear();
+    let currentMonth = nowInit.getMonth();
 
     function saveData() {
-      localStorage.setItem('stitch_weekly_v1', JSON.stringify(weeklyData));
-      localStorage.setItem('stitch_custom_events_v1', JSON.stringify(customEvents));
-      localStorage.setItem('stitch_hourly_rate_v1', hourlyRate);
+      try {
+        localStorage.setItem('stitch_weekly_v9', JSON.stringify(weeklyData));
+        localStorage.setItem('stitch_custom_events_v9', JSON.stringify(customEvents));
+        localStorage.setItem('stitch_hourly_rate_v9', String(hourlyRate));
+      } catch (err) {}
     }
 
     function saveRateAndRecalc() {
@@ -597,19 +608,18 @@
       return [...STU_EVENTS, ...customEvents];
     }
 
-    // 更新頂部數據儀表板
     function updateDashboard() {
       document.getElementById('hourly-rate').value = hourlyRate;
-      const classHrs = weeklyData.filter(i => i.type === 'class').reduce((s, i) => s + Number(i.hours), 0);
+      const classHrs = weeklyData.filter(i => i.type === 'class').reduce((s, i) => s + Number(i.hours || 0), 0);
       const workItems = weeklyData.filter(i => i.type === 'work');
-      const workHrs = workItems.reduce((s, i) => s + Number(i.hours), 0);
+      const workHrs = workItems.reduce((s, i) => s + Number(i.hours || 0), 0);
       const weeklyWage = workItems.reduce((s, i) => {
         const rate = i.rate && Number(i.rate) > 0 ? Number(i.rate) : hourlyRate;
-        return s + Number(i.hours) * rate;
+        return s + Number(i.hours || 0) * rate;
       }, 0);
 
       const ymPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      const monthDailyShifts = customEvents.filter(e => e.type === 'daily-work' && e.date.startsWith(ymPrefix));
+      const monthDailyShifts = customEvents.filter(e => e.type === 'daily-work' && e.date && e.date.startsWith(ymPrefix));
       const monthDailyHrs = monthDailyShifts.reduce((s, i) => s + Number(i.hours || 0), 0);
       const monthDailyWage = monthDailyShifts.reduce((s, i) => {
         const rate = i.rate && Number(i.rate) > 0 ? Number(i.rate) : hourlyRate;
@@ -625,8 +635,9 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const upcoming = getAllEvents()
+        .filter(ev => ev && ev.date)
         .map(ev => ({ ...ev, dt: new Date(ev.date + 'T00:00:00') }))
-        .filter(ev => ev.dt >= today)
+        .filter(ev => !isNaN(ev.dt.getTime()) && ev.dt >= today)
         .sort((a, b) => a.dt - b.dt);
 
       const titleEl = document.getElementById('stat-countdown-title');
@@ -642,7 +653,6 @@
       }
     }
 
-    // 渲染月曆
     function renderCalendar() {
       document.getElementById('calendar-title').textContent = `${currentYear}年 ${currentMonth + 1}月`;
       const grid = document.getElementById('calendar-grid');
@@ -650,7 +660,7 @@
 
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getTodayStr();
       const allEvents = getAllEvents();
 
       for (let i = 0; i < firstDay; i++) {
@@ -674,7 +684,7 @@
             color = 'bg-[#FF7F50] text-white';
             label = `${ev.startTime ? ev.startTime + ' ' : ''}${ev.title}`;
           }
-          return `<div class="text-[11px] font-bold px-1.5 py-0.5 rounded mt-1 truncate ${color}" title="${ev.title}">${label}</div>`;
+          return `<div class="text-[11px] font-bold px-1.5 py-0.5 rounded mt-1 truncate ${color}" title="${escapeHtml(ev.title)}">${escapeHtml(label)}</div>`;
         }).join('');
 
         grid.innerHTML += `
@@ -690,10 +700,11 @@
       }
 
       const listEl = document.getElementById('month-events-list');
+      listEl.innerHTML = '';
       if (monthEvents.length === 0) {
         listEl.innerHTML = `<div class="text-sm text-slate-500 col-span-2">本月暫無標註的行程或單日班表，直接點擊上方日期格子就能填寫喔！</div>`;
       } else {
-        listEl.innerHTML = monthEvents.map(ev => {
+        monthEvents.forEach(ev => {
           const isCustom = ev.id != null || customEvents.some(c => c.date === ev.date && c.title === ev.title);
           const color = ev.type === 'holiday'
             ? 'border-[#C2185B] bg-[#FFE4EC]/50'
@@ -702,27 +713,42 @@
               : ev.type === 'daily-work'
                 ? 'border-[#FF7F50] bg-[#FFF0E6]/80'
                 : 'border-[#1D68C4] bg-[#E6F4FF]/60';
-          const breakStr = ev.breakStart && ev.breakEnd ? `｜☕ 空班 ${ev.breakStart}-${ev.breakEnd}` : '';
+          const breakStr = ev.breakStart && ev.breakEnd ? `｜☕ 空班 ${escapeHtml(ev.breakStart)}-${escapeHtml(ev.breakEnd)}` : '';
           const detail = ev.type === 'daily-work'
-            ? `<div class="text-xs text-[#D35400] font-mono mt-0.5">${ev.startTime || ''}-${ev.endTime || ''} (${ev.hours || 0}h)${breakStr} ${ev.location ? '📍 ' + ev.location : ''}</div>`
+            ? `<div class="text-xs text-[#D35400] font-mono mt-0.5">${escapeHtml(ev.startTime || '')}-${escapeHtml(ev.endTime || '')} (${ev.hours || 0}h)${breakStr} ${ev.location ? '📍 ' + escapeHtml(ev.location) : ''}</div>`
             : '';
 
-          return `
-            <div class="flex items-center justify-between p-2.5 rounded-xl border-l-4 ${color} text-sm">
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between p-2.5 rounded-xl border-l-4 ${color} text-sm`;
+          row.innerHTML = `
+            <div>
               <div>
-                <div>
-                  <span class="font-bold text-[#0B3C78] mr-2">${ev.date.slice(5)}</span>
-                  <span class="font-bold">${ev.title}</span>
-                </div>
-                ${detail}
+                <span class="font-bold text-[#0B3C78] mr-2">${escapeHtml(ev.date.slice(5))}</span>
+                <span class="font-bold">${escapeHtml(ev.title)}</span>
               </div>
-              <div class="flex gap-2 shrink-0">
-                ${ev.type === 'daily-work' && ev.id ? `<button onclick="event.stopPropagation(); openEditDailyWork(${ev.id})" class="text-xs text-[#1D68C4] font-bold hover:underline">編輯</button>` : ''}
-                ${isCustom ? `<button onclick="event.stopPropagation(); deleteCustomEvent('${ev.id || ''}', '${ev.date}', '${ev.title.replace(/'/g, "\\'")}')" class="text-xs text-rose-500 font-bold hover:underline">刪除</button>` : ''}
-              </div>
+              ${detail}
             </div>
+            <div class="flex gap-2"></div>
           `;
-        }).join('');
+          const actions = row.querySelector('div.flex.gap-2');
+          if (ev.type === 'daily-work' && ev.id != null) {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'text-xs text-[#1D68C4] font-bold hover:underline';
+            editBtn.textContent = '編輯';
+            editBtn.onclick = (e) => { e.stopPropagation(); openEditDailyWork(ev.id); };
+            actions.appendChild(editBtn);
+          }
+          if (isCustom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'text-xs text-rose-500 font-bold hover:underline';
+            delBtn.textContent = '刪除';
+            delBtn.onclick = (e) => { e.stopPropagation(); deleteCustomEvent(ev.id || '', ev.date, ev.title); };
+            actions.appendChild(delBtn);
+          }
+          listEl.appendChild(row);
+        });
       }
     }
 
@@ -747,7 +773,6 @@
       updateDashboard();
     }
 
-    // 渲染週課表
     function renderSchedule() {
       const grid = document.getElementById('schedule-grid');
       const dayNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -757,14 +782,14 @@
         const items = weeklyData
           .filter(i => Number(i.day) === d)
           .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-        const dayWorkHrs = items.filter(i => i.type === 'work').reduce((s, i) => s + Number(i.hours), 0);
+        const dayWorkHrs = items.filter(i => i.type === 'work').reduce((s, i) => s + Number(i.hours || 0), 0);
 
         const cards = items.map(item => {
           const bg = item.type === 'class' ? 'bg-[#1D68C4]' : item.type === 'work' ? 'bg-[#FF7F50]' : 'bg-[#2ECC71]';
           const effectiveRate = item.rate && Number(item.rate) > 0 ? Number(item.rate) : hourlyRate;
           const timeText = item.startTime && item.endTime ? `${item.startTime}-${item.endTime}` : (item.time || '');
           const breakTag = item.type === 'work' && item.breakStart && item.breakEnd
-            ? `<div class="mt-0.5 text-[10px] font-mono bg-black/20 inline-block px-1.5 py-0.5 rounded">☕ 空班 ${item.breakStart}-${item.breakEnd}</div>`
+            ? `<div class="mt-0.5 text-[10px] font-mono bg-black/20 inline-block px-1.5 py-0.5 rounded">☕ 空班 ${escapeHtml(item.breakStart)}-${escapeHtml(item.breakEnd)}</div>`
             : '';
           const rateTag = item.type === 'work'
             ? `<span class="text-[10px] font-bold bg-white/25 inline-block px-1.5 py-0.5 rounded ml-1">$${effectiveRate}/時</span>`
@@ -773,10 +798,10 @@
           return `
             <div onclick="openEditModal(${item.id})" title="點擊編輯或刪除"
                  class="${bg} text-white rounded-xl p-2.5 border-2 border-[#0B3C78] shadow-sm text-xs cursor-pointer hover:brightness-105 transition">
-              <div class="font-bold text-sm leading-tight">${item.title}</div>
-              <div class="mt-1 font-mono font-bold tracking-tight opacity-95">${timeText}</div>
+              <div class="font-bold text-sm leading-tight">${escapeHtml(item.title)}</div>
+              <div class="mt-1 font-mono font-bold tracking-tight opacity-95">${escapeHtml(timeText)}</div>
               ${breakTag}
-              ${item.location ? `<div class="mt-0.5 opacity-90 truncate">📍 ${item.location}</div>` : ''}
+              ${item.location ? `<div class="mt-0.5 opacity-90 truncate">📍 ${escapeHtml(item.location)}</div>` : ''}
               <div class="mt-1 flex flex-wrap items-center">
                 <span class="font-bold bg-black/15 inline-block px-1.5 py-0.5 rounded">${item.hours} 小時</span>
                 ${rateTag}
@@ -794,7 +819,7 @@
             <div class="space-y-2.5 flex-1">
               ${cards || '<div class="text-xs text-slate-400 text-center mt-6">自由時間 🌺</div>'}
             </div>
-            <button onclick="openModal('weekly-work', ${d})" class="mt-3 w-full text-[11px] font-bold text-[#D35400] bg-[#FFF0E6] hover:bg-[#ffe1cc] border border-dashed border-[#D35400] rounded-lg py-1.5 transition">
+            <button type="button" onclick="openModal('weekly-work', ${d})" class="mt-3 w-full text-[11px] font-bold text-[#D35400] bg-[#FFF0E6] hover:bg-[#ffe1cc] border border-dashed border-[#D35400] rounded-lg py-1.5 transition">
               ＋ 加固定班表
             </button>
           </div>
@@ -893,7 +918,7 @@
       autoCalcHours();
       document.getElementById('form-location').value = '';
       document.getElementById('form-rate').value = '';
-      document.getElementById('form-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('form-date').value = getTodayStr();
       document.getElementById('delete-btn').classList.add('hidden');
       toggleFormFields();
 
@@ -1041,7 +1066,6 @@
       closeModal();
     }
 
-    // 啟動初始化
     applySchoolConfig();
     initTimeSelects();
     updateDashboard();
